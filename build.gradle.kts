@@ -41,4 +41,5 @@ tasks.named<JavaExec>("run") {
 
 tasks.test {
     useJUnitPlatform()
+    maxHeapSize = "4G"
 }
