@@ -1,0 +1,44 @@
+plugins {
+    id("java")
+    application
+}
+
+group = "druzhytskyi"
+version = "1.0-SNAPSHOT"
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation(platform("org.junit:junit-bom:6.0.0"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+
+}
+
+
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.named<Test>("test") {
+    useJUnitPlatform()
+}
+
+application {
+    mainClass = "druzhytskyi.lab1.PhoneBookDruzhytskyi"
+}
+
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
