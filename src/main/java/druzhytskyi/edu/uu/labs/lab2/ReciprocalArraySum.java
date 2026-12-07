@@ -53,7 +53,7 @@ public class ReciprocalArraySum {
     }
 
 
-    static double parMAnyTskArraySum(final double[] input, final int numTasks){
+    static double parManyTaskArraySum(final double[] input, final int numTasks){
         List<ReciprocalArraySumTask> tasks = new ArrayList<>(numTasks);
 
         for (int i = 0; i < numTasks; i++){

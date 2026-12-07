@@ -37,7 +37,7 @@ public class ReciprocalArraySumTest extends TestCase {
         final double expected = seqArraySum(input);
         final double actual;
         if (useManyTaskVersion) {
-            actual = ReciprocalArraySum.parMAnyTskArraySum(input, nTasks);
+            actual = ReciprocalArraySum.parManyTaskArraySum(input, nTasks);
         } else {
             assertEquals(2, nTasks);
             actual = ReciprocalArraySum.parArraySum(input);
@@ -64,7 +64,7 @@ public class ReciprocalArraySumTest extends TestCase {
         final long parStart = System.currentTimeMillis();
         for (int r = 0; r < REPEATS; r++) {
             if (useManyTaskVersion) {
-                ReciprocalArraySum.parMAnyTskArraySum(input, nTasks);
+                ReciprocalArraySum.parManyTaskArraySum(input, nTasks);
             } else {
                 assertEquals(2, nTasks);
                 ReciprocalArraySum.parArraySum(input);
