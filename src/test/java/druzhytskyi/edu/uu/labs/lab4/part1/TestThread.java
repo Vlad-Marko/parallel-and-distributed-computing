@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part1;
+package druzhytskyi.edu.uu.labs.lab4.part1;
 
 /*
  * An abstract interface to be implemented by all testing threads.

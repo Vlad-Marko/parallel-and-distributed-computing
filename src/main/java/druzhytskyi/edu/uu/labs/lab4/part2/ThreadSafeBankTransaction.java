@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part2;
+package druzhytskyi.edu.uu.labs.lab4.part2;
 
 /**
  * An abstract interface for all thread-safe bank transaction implementations to

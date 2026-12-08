@@ -30,6 +30,10 @@ dependencies {
     implementation(files("libs/pcdp-core-0.0.4-SNAPSHOT.jar"))
     testImplementation(files("libs/pcdp-core-0.0.4-SNAPSHOT.jar"))
 }
+dependencies {
+    implementation(files("libs/hjlib-cooperative-0.1.5-SNAPSHOT.jar"))
+    testImplementation(files("libs/hjlib-cooperative-0.1.5-SNAPSHOT.jar"))
+}
 
 tasks.named<Test>("test") {
     useJUnitPlatform()

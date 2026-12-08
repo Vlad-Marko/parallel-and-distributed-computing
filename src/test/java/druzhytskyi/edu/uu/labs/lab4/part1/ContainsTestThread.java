@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part1;
+package druzhytskyi.edu.uu.labs.lab4.part1;
 
 /**
  * A Runnable class used to test the performance of each concurrent ListSet

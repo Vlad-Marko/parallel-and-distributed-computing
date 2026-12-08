@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part1;
+package druzhytskyi.edu.uu.labs.lab4.part1;
 
 /**
  *  Class SyncList implements a thread-safe sorted list data structure that

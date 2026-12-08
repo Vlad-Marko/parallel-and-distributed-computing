@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part1;
+package druzhytskyi.edu.uu.labs.lab4.part1;
 
 import junit.framework.TestCase;
 
@@ -6,8 +6,8 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.atomic.AtomicLong;
 
-import edu.uu.labs.lab4.part1.CoarseLists.CoarseList;
-import edu.uu.labs.lab4.part1.CoarseLists.RWCoarseList;
+import druzhytskyi.edu.uu.labs.lab4.part1.CoarseLists.CoarseList;
+import druzhytskyi.edu.uu.labs.lab4.part1.CoarseLists.RWCoarseList;
 
 public class ListSetTest extends TestCase {
     private final int randNumsLength = 1000;
@@ -30,27 +30,99 @@ public class ListSetTest extends TestCase {
     }
 
     public void testCoarseGrainedLockingRandomLarge() throws InterruptedException {
+        final SequenceGenerator addSeq = new RandomSequenceGenerator(
+                0, getNCores() * randNumsLength, randNumRange);
+        final SequenceGenerator containsSeq = new RandomSequenceGenerator(
+                1, getNCores() * randNumsLength, randNumRange);
+        final SequenceGenerator removeSeq = new ReversedSequenceGenerator(
+                new RandomSequenceGenerator(2, getNCores() * randNumsLength, randNumRange));
 
+        final double expectedAdd = 0.5;
+        final double expectedContains = 0.7;
+        final double expectedRemove = 0.7;
+
+        testCoarseGrainedLockingHelper(addSeq, containsSeq, removeSeq,
+                expectedAdd, expectedContains, expectedRemove, "Large");
     }
 
     public void testCoarseGrainedLockingRepeatingLarge() throws InterruptedException {
+        final SequenceGenerator addSeq = new RepeatingSequenceGenerator(
+                getNCores() * 6 * randNumsLength, randNumsLength);
+        final SequenceGenerator containsSeq = new RepeatingSequenceGenerator(
+                getNCores() * 6 * randNumsLength, randNumsLength);
+        final SequenceGenerator removeSeq = new ReversedSequenceGenerator(
+                new RepeatingSequenceGenerator(getNCores() * 6 * randNumsLength, randNumsLength));
 
+        final double expectedAdd = 0.5;
+        final double expectedContains = 0.6;
+        final double expectedRemove = 0.6;
+
+        testCoarseGrainedLockingHelper(addSeq, containsSeq, removeSeq,
+                expectedAdd, expectedContains, expectedRemove, "Large");
     }
 
     public void testReadWriteLocksRandomLarge() throws InterruptedException {
+        final SequenceGenerator addSeq = new RandomSequenceGenerator(
+                0, getNCores() * randNumsLength, randNumRange);
+        final SequenceGenerator containsSeq = new RandomSequenceGenerator(
+                1, getNCores() * randNumsLength, randNumRange);
+        final SequenceGenerator removeSeq = new ReversedSequenceGenerator(
+                new RandomSequenceGenerator(2, getNCores() * randNumsLength, randNumRange));
 
+        final double expectedAdd = 0.5;
+        final double expectedRemove = 0.5;
+        final double expectedContains = 1.8;
+
+        testReadWriteLocksHelper(addSeq, containsSeq, removeSeq,
+                expectedAdd, expectedContains, expectedRemove, "Large");
     }
 
     public void testReadWriteLocksRandomSmall() throws InterruptedException {
+        final SequenceGenerator addSeq = new RandomSequenceGenerator(
+                0, getNCores() * randNumsLength / 2, randNumRange);
+        final SequenceGenerator containsSeq = new RandomSequenceGenerator(
+                1, getNCores() * randNumsLength / 2, randNumRange);
+        final SequenceGenerator removeSeq = new ReversedSequenceGenerator(
+                new RandomSequenceGenerator(2, getNCores() * randNumsLength / 2, randNumRange));
 
+        final double expectedAdd = 0.5;
+        final double expectedRemove = 0.5;
+        final double expectedContains = 1.8;
+
+        testReadWriteLocksHelper(addSeq, containsSeq, removeSeq,
+                expectedAdd, expectedContains, expectedRemove, "Small");
     }
 
     public void testReadWriteLocksRepeatingLarge() throws InterruptedException {
+        final SequenceGenerator addSeq = new RepeatingSequenceGenerator(
+                getNCores() * 6 * randNumsLength, randNumsLength);
+        final SequenceGenerator containsSeq = new RepeatingSequenceGenerator(
+                getNCores() * 6 * randNumsLength, randNumsLength);
+        final SequenceGenerator removeSeq = new ReversedSequenceGenerator(
+                new RepeatingSequenceGenerator(getNCores() * 6 * randNumsLength, randNumsLength));
 
+        final double expectedAdd = 0.5;
+        final double expectedRemove = 0.5;
+        final double expectedContains = 1.8;
+
+        testReadWriteLocksHelper(addSeq, containsSeq, removeSeq,
+                expectedAdd, expectedContains, expectedRemove, "Large");
     }
 
     public void testReadWriteLocksRepeatingSmall() throws InterruptedException {
+        final SequenceGenerator addSeq = new RepeatingSequenceGenerator(
+                getNCores() * 3 * randNumsLength, randNumsLength);
+        final SequenceGenerator containsSeq = new RepeatingSequenceGenerator(
+                getNCores() * 3 * randNumsLength, randNumsLength);
+        final SequenceGenerator removeSeq = new ReversedSequenceGenerator(
+                new RepeatingSequenceGenerator(getNCores() * 3 * randNumsLength, randNumsLength));
 
+        final double expectedAdd = 0.4;
+        final double expectedRemove = 0.4;
+        final double expectedContains = 1.8;
+
+        testReadWriteLocksHelper(addSeq, containsSeq, removeSeq,
+                expectedAdd, expectedContains, expectedRemove, "Small");
     }
 
     private void testCoarseGrainedLockingHelper(final SequenceGenerator addSeq,

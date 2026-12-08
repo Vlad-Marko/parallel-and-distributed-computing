@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part1;
+package druzhytskyi.edu.uu.labs.lab4.part1;
 
 public class RepeatingSequenceGenerator implements SequenceGenerator {
     private final int[] subsequence;

@@ -1,4 +1,4 @@
-package edu.uu.labs.lab4.part2;
+package druzhytskyi.edu.uu.labs.lab4.part2;
 
 /**
  * Represents a single account in a bank whose only contents is the balance of
