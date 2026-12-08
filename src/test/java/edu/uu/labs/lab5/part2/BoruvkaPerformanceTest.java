@@ -1,0 +1,97 @@
+package edu.uu.labs.lab5.part2;
+
+import edu.uu.labs.lab5.part2.boruvka.BoruvkaFactory;
+import edu.uu.labs.lab5.part2.boruvka.parallel.ParBoruvkaFactory;
+import edu.uu.labs.lab5.part2.boruvka.sequential.SeqBoruvka;
+import edu.uu.labs.lab5.part2.boruvka.sequential.SeqBoruvkaFactory;
+import edu.uu.labs.lab5.part2.boruvka.Component;
+import edu.uu.labs.lab5.part2.boruvka.Edge;
+import junit.framework.TestCase;
+
+import java.io.IOException;
+
+import java.util.Queue;
+import java.util.LinkedList;
+
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+public class BoruvkaPerformanceTest extends TestCase {
+    static final double expectedSpeedup = 1.01;
+
+    private static int getNCores() {
+        return Runtime.getRuntime().availableProcessors();
+    }
+
+    // From http://www.dis.uniroma1.it/challenge9/download.shtml
+    public static final String[] inputs = {
+        "src/main/resources/boruvka/USA-road-d.FLA.gr.gz",
+        "src/main/resources/boruvka/USA-road-d.NE.gr.gz"
+    };
+
+    record ExperimentResults(double elapsedTime, long totalEdges, double totalWeight) {
+    }
+
+    private static <C extends Component, E extends Edge> ExperimentResults driver(final String fileName,
+            final BoruvkaFactory<C, E> factory, final AbstractBoruvka<C> boruvkaImpl) throws InterruptedException {
+        SolutionToBoruvka finalSolution = null;
+        long minElapsed = 0;
+        for (int r = 0; r < 5; r++) {
+            final Queue<C> nodesLoaded;
+            if (boruvkaImpl instanceof SeqBoruvka) {
+                nodesLoaded = new LinkedList<>();
+            } else {
+                nodesLoaded = new ConcurrentLinkedQueue<>();
+            }
+            final SolutionToBoruvka solution = new SolutionToBoruvka();
+            Loader.read(fileName, factory, nodesLoaded);
+
+            final long start;
+            if (boruvkaImpl instanceof SeqBoruvka) {
+                start = System.currentTimeMillis();
+                boruvkaImpl.computeBoruvka(nodesLoaded, solution);
+            } else {
+                final Thread[] threads = new Thread[getNCores()];
+                for (int i = 0; i < threads.length; i++) {
+                    threads[i] = new Thread(() -> {
+                        boruvkaImpl.computeBoruvka(nodesLoaded, solution);
+                    });
+                }
+
+                start = System.currentTimeMillis();
+                for (int i = 0; i < threads.length; i++) {
+                    threads[i].start();
+                }
+                for (int i = 0; i < threads.length; i++) {
+                    threads[i].join();
+                }
+            }
+            final long elapsed = System.currentTimeMillis() - start;
+            System.err.println("  " + fileName + " - " + boruvkaImpl.getClass().getName() + " - " + elapsed);
+
+            if (r == 0 || elapsed < minElapsed) {
+                minElapsed = elapsed;
+            }
+            finalSolution = solution;
+        }
+
+        assert(finalSolution.getSolution() != null);
+        return new ExperimentResults(minElapsed, finalSolution.getSolution().totalEdges(),
+                finalSolution.getSolution().totalWeight());
+    }
+
+    private void assertReasonablePercentError(final double expected, final double found) {
+        final double delta = Math.abs(expected - found);
+        final double percError = delta / expected;
+        final double reasonablePercError = 0.2;
+        assertTrue(String.format("Expected a percent error less than %f percent but got %f percent",
+                    reasonablePercError * 100.0, percError * 100.0), percError <= reasonablePercError);
+    }
+
+    public void testInputUSAroadFLA() throws IOException, InterruptedException {
+        // Your code goes here
+    }
+
+    public void testInputUSAroadNE() throws IOException, InterruptedException {
+        // Your code goes here
+    }
+}
