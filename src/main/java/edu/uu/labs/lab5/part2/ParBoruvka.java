@@ -17,7 +17,38 @@ public final class ParBoruvka extends AbstractBoruvka<ParBoruvka.ParComponent> {
     @Override
     public void computeBoruvka(final Queue<ParComponent> nodesLoaded,
                                final SolutionToBoruvka<ParComponent> solution) {
-        // Insert you code here
+        ParComponent n = null;
+        while ((n = nodesLoaded.poll()) != null) {
+            if (!n.lock.tryLock())
+                continue;
+            if (n.isDead) {
+                n.lock.unlock();
+                continue;
+            }
+            final Edge<ParComponent> e = n.getMinEdge();
+            if (e == null) {
+                solution.setSolution(n);
+                break;
+            }
+            final ParComponent other = e.getOther(n);
+            if (!other.lock.tryLock()) {
+                n.lock.unlock();
+                nodesLoaded.add(n);
+                continue;
+            }
+            if (other.isDead) {
+                other.lock.unlock();
+                n.lock.unlock();
+                nodesLoaded.add(n);
+                continue;
+            }
+            other.isDead = true;
+            n.merge(other, e.weight());
+            n.lock.unlock();
+            other.lock.unlock();
+            nodesLoaded.add(n);
+        }
+
     }
 
 

@@ -26,11 +26,43 @@ public class SieveTest extends TestCase {
     }
 
     public void testActorSieveOneHundredThousand() throws InterruptedException {
-        // Your code is here
+
+        final int limit = 100_000;
+        final int ref = new SieveSequential().countPrimes(limit);
+        long prev = -1;
+        int cores = 2;
+        while (cores <= getNCores()) {
+            edu.rice.pcdp.runtime.Runtime.resizeWorkerThreads(cores);
+            final long elapsed = driver(limit, ref);
+            if (prev > 0) {
+                double scalability = (double) prev / (double) elapsed;
+                assertTrue(String.format("Expected scalability of %fx going from %d cores to %d cores, but found %fx",
+                                expectedScalability, cores / 2, cores, scalability),
+                        scalability >= expectedScalability);
+            }
+            cores *= 2;
+            prev = elapsed;
+        }
     }
 
 
     public void testActorSieveTwoHundredThousand() throws InterruptedException {
-        // Your code is here
+
+        final int limit = 200_000;
+        final int ref = new SieveSequential().countPrimes(limit);
+        long prev = -1;
+        int cores = 2;
+        while (cores <= getNCores()) {
+            edu.rice.pcdp.runtime.Runtime.resizeWorkerThreads(cores);
+            final long elapsed = driver(limit, ref);
+            if (prev > 0) {
+                double scalability = (double) prev / (double) elapsed;
+                assertTrue(String.format("Expected scalability of %fx going from %d cores to %d cores, but found %fx",
+                                expectedScalability, cores / 2, cores, scalability),
+                        scalability >= expectedScalability);
+            }
+            cores *= 2;
+            prev = elapsed;
+        }
     }
 }

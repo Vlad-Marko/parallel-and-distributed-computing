@@ -88,10 +88,38 @@ public class BoruvkaPerformanceTest extends TestCase {
     }
 
     public void testInputUSAroadFLA() throws IOException, InterruptedException {
-        // Your code goes here
+        final ExperimentResults seqResults = driver(inputs[0], new
+                SeqBoruvkaFactory(), new SeqBoruvka());
+        final ExperimentResults parResults = driver(inputs[0], new
+                        ParBoruvkaFactory(),
+                new ParBoruvka());
+        assertEquals(seqResults.totalEdges, parResults.totalEdges);
+        assertReasonablePercentError(seqResults.totalWeight,
+                parResults.totalWeight);
+        final double speedup = seqResults.elapsedTime / parResults.elapsedTime;
+        System.out.println("-- Sequential Results: " + seqResults);
+        System.out.println("-- Parallel Results: " + parResults);
+        System.out.println("-- Speedup: " + speedup + "x\n");
+        assertTrue(String.format("Expected speedup of at least %fx, but was %fx",
+                        expectedSpeedup, speedup),
+                speedup >= expectedSpeedup);
     }
 
     public void testInputUSAroadNE() throws IOException, InterruptedException {
-        // Your code goes here
+        final ExperimentResults seqResults = driver(inputs[1], new
+                SeqBoruvkaFactory(), new SeqBoruvka());
+        final ExperimentResults parResults = driver(inputs[1], new
+                        ParBoruvkaFactory(),
+                new ParBoruvka());
+        assertEquals(seqResults.totalEdges, parResults.totalEdges);
+        assertReasonablePercentError(seqResults.totalWeight,
+                parResults.totalWeight);
+        final double speedup = seqResults.elapsedTime / parResults.elapsedTime;
+        System.out.println("-- Sequential Results: " + seqResults);
+        System.out.println("-- Parallel Results: " + parResults);
+        System.out.println("-- Speedup: " + speedup + "x\n");
+        assertTrue(String.format("Expected speedup of at least %fx, but was %fx",
+                        expectedSpeedup, speedup),
+                speedup >= expectedSpeedup);
     }
 }
